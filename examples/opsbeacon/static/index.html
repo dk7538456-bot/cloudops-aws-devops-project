@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1120"><title>OpsBeacon — Incident Command</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="/"><span class="brand-mark">◈</span><span>ops<span class="brand-light">beacon</span><small>INCIDENT COMMAND</small></span></a>
+      <div class="nav-label">WORKSPACE</div><a class="nav-item active" href="/"><span>▦</span>Overview</a><div class="nav-item muted"><span>◉</span>Services</div><div class="nav-item muted"><span>◷</span>Activity log</div>
+      <div class="sidebar-bottom"><div class="status-dot"></div><div><b>All systems operational</b><small>Local demo environment</small></div></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div class="breadcrumb">Workspace <span>/</span> <b>Incidents</b></div><div class="user"><span class="avatar">DK</span><span>Cloud operations</span><span class="chevron">⌄</span></div></header>
+      <section class="content">
+        <div class="eyebrow"><span class="pulse"></span> LIVE OPERATIONS</div>
+        <div class="heading-row"><div><h1>Incident command</h1><p class="subtitle">See what needs attention. Keep every response moving.</p></div><button id="new-button" class="primary"><span>＋</span> New incident</button></div>
+        <div class="metrics" id="metrics"></div>
+        <div class="toolbar"><div class="tabs"><button class="tab selected" data-filter="all">All incidents <span id="all-count">0</span></button><button class="tab" data-filter="active">Active</button><button class="tab" data-filter="resolved">Resolved</button></div><label class="search"><span>⌕</span><input id="search" placeholder="Search incidents..."></label></div>
+        <div class="panel"><div class="panel-head"><div><h2>Current incidents</h2><p>Prioritized by severity and last update</p></div><div class="refresh"><span class="refresh-dot"></span>Auto-refresh · 15s</div></div>
+          <div class="table-wrap"><table><thead><tr><th>INCIDENT</th><th>SERVICE</th><th>SEVERITY</th><th>STATUS</th><th>OWNER</th><th>LAST UPDATED</th><th></th></tr></thead><tbody id="incident-rows"></tbody></table></div>
+          <div id="empty" class="empty" hidden><div class="empty-icon">✓</div><h3>Nothing needs your attention</h3><p>New incidents will show up here.</p></div>
+          <div class="table-foot"><span id="showing">Showing 0 incidents</span><span class="foot-right"><span class="live-dot"></span>Data refreshes automatically</span></div>
+        </div>
+        <footer><span>OPSBEACON <span class="foot-sep">·</span> BUILT FOR CALM, CLEAR RESPONSES</span><span>API <b id="api-state">checking…</b></span></footer>
+      </section>
+    </main>
+  </div>
+  <dialog id="incident-dialog"><form id="incident-form"><div class="dialog-top"><div class="eyebrow">INCIDENT INTAKE</div><button type="button" class="icon-button" id="close-dialog">×</button></div><h2>Open an incident</h2><p class="subtitle">Capture enough context so the next person can help.</p><label>Incident title<input name="title" required maxlength="120" placeholder="e.g. Elevated API error rate"></label><div class="form-grid"><label>Service<input name="service" required maxlength="80" placeholder="Checkout API"></label><label>Severity<select name="severity"><option>critical</option><option>high</option><option selected>medium</option><option>low</option></select></label></div><label>Owner<input name="owner" maxlength="80" placeholder="Team or responder"></label><label>What is happening?<textarea name="summary" rows="3" maxlength="1000" placeholder="Impact, symptoms, or what you have checked..."></textarea></label><div class="form-error" id="form-error"></div><div class="dialog-actions"><button type="button" class="secondary" id="cancel-dialog">Cancel</button><button class="primary" type="submit">Create incident</button></div></form></dialog>
+  <script src="/app.js" defer></script>
+</body></html>

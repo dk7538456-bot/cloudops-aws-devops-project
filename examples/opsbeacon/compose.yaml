@@ -1,0 +1,25 @@
+services:
+  opsbeacon:
+    build: .
+    ports:
+      - "${OPSBEACON_PORT:-8080}:8080"
+    environment:
+      OPSBEACON_DB: /data/opsbeacon.db
+    volumes:
+      - opsbeacon-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/health', timeout=2)"]
+      interval: 20s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+volumes:
+  opsbeacon-data:
