@@ -151,7 +151,7 @@ resource "aws_instance" "app" {
     EOF
 
   depends_on = [aws_route_table_association.public]
-  tags = { Name = "${var.project_name}-app" }
+  tags       = { Name = "${var.project_name}-app" }
 }
 
 resource "aws_cloudwatch_metric_alarm" "system_status" {
@@ -169,4 +169,3 @@ resource "aws_cloudwatch_metric_alarm" "system_status" {
   alarm_actions       = var.alarm_topic_arn == "" ? [] : [var.alarm_topic_arn]
   tags                = { Name = "${var.project_name}-system-status" }
 }
-
