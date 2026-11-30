@@ -141,6 +141,10 @@ Use only after you have followed the deployment guide and confirmed the workflow
 
 > Built a Terraform-managed AWS deployment for a containerized Python service, using GitHub Actions OIDC for short-lived AWS access, ECR for immutable image releases, and Systems Manager for SSH-less deployment; added plan-time guardrails for public ingress, encryption, and IAM risks.
 
+## Additional demo: OpsBeacon
+
+See [`examples/opsbeacon/`](examples/opsbeacon/) for a standalone incident command dashboard with a Python JSON API, SQLite event history, Docker Compose hardening, health checks, and CI. It runs locally without AWS credentials or third-party Python packages.
+
 ## License
 
 MIT.
