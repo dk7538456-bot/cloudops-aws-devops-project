@@ -67,7 +67,7 @@ resource "aws_subnet" "public" {
   availability_zone       = local.azs[count.index]
   cidr_block              = local.public_cidrs[count.index]
   map_public_ip_on_launch = true
-  tags = { Name = "\${var.project_name}-public-\${count.index + 1}" }
+  tags = { Name = "${var.project_name}-public-${count.index + 1}" }
 }
 
 resource "aws_subnet" "private" {
@@ -75,7 +75,7 @@ resource "aws_subnet" "private" {
   vpc_id            = aws_vpc.lab.id
   availability_zone = local.azs[count.index]
   cidr_block        = local.private_cidrs[count.index]
-  tags = { Name = "\${var.project_name}-private-\${count.index + 1}" }
+  tags = { Name = "${var.project_name}-private-${count.index + 1}" }
 }
 
 resource "aws_route_table" "public" {
@@ -117,7 +117,7 @@ resource "aws_route_table_association" "private" {
 }
 
 resource "aws_security_group" "alb" {
-  name        = "\${var.project_name}-alb"
+  name        = "${var.project_name}-alb"
   description = "Public HTTP entry point"
   vpc_id      = aws_vpc.lab.id
   ingress {
@@ -134,7 +134,7 @@ resource "aws_security_group" "alb" {
   }
 }
 resource "aws_security_group" "app" {
-  name        = "\${var.project_name}-app"
+  name        = "${var.project_name}-app"
   description = "Application HTTP is reachable only from the ALB security group"
   vpc_id      = aws_vpc.lab.id
   ingress {
@@ -159,7 +159,7 @@ resource "aws_lb" "app" {
   security_groups    = [aws_security_group.alb.id]
 }
 resource "aws_lb_target_group" "app" {
-  name     = substr("\${var.project_name}-tg", 0, 32)
+  name     = substr("${var.project_name}-tg", 0, 32)
   port     = 8080
   protocol = "HTTP"
   vpc_id   = aws_vpc.lab.id
@@ -191,7 +191,7 @@ data "aws_iam_policy_document" "ec2_trust" {
   }
 }
 resource "aws_iam_role" "app" {
-  name               = "\${var.project_name}-app"
+  name               = "${var.project_name}-app"
   assume_role_policy = data.aws_iam_policy_document.ec2_trust.json
 }
 resource "aws_iam_role_policy_attachment" "ssm" {
@@ -199,12 +199,12 @@ resource "aws_iam_role_policy_attachment" "ssm" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 resource "aws_iam_instance_profile" "app" {
-  name = "\${var.project_name}-app"
+  name = "${var.project_name}-app"
   role = aws_iam_role.app.name
 }
 
 resource "aws_launch_template" "app" {
-  name_prefix   = "\${var.project_name}-"
+  name_prefix   = "${var.project_name}-"
   image_id      = data.aws_ssm_parameter.al2023.value
   instance_type = var.instance_type
   vpc_security_group_ids = [aws_security_group.app.id]
@@ -253,11 +253,11 @@ resource "aws_launch_template" "app" {
   )
   tag_specifications {
     resource_type = "instance"
-    tags = { Name = "\${var.project_name}-app" }
+    tags = { Name = "${var.project_name}-app" }
   }
 }
 resource "aws_autoscaling_group" "app" {
-  name                = "\${var.project_name}-asg"
+  name                = "${var.project_name}-asg"
   min_size            = 2
   desired_capacity    = 2
   max_size             = 4
@@ -272,7 +272,7 @@ resource "aws_autoscaling_group" "app" {
   depends_on = [aws_route_table_association.private]
 }
 resource "aws_autoscaling_policy" "cpu" {
-  name                   = "\${var.project_name}-cpu-target"
+  name                   = "${var.project_name}-cpu-target"
   autoscaling_group_name = aws_autoscaling_group.app.name
   policy_type            = "TargetTrackingScaling"
   target_tracking_configuration {
@@ -284,7 +284,7 @@ resource "aws_autoscaling_policy" "cpu" {
 }
 
 output "alb_url" {
-  value       = "http://\${aws_lb.app.dns_name}"
+  value       = "http://${aws_lb.app.dns_name}"
   description = "Public demo endpoint. Use HTTPS for real services."
 }
 output "asg_name" {
