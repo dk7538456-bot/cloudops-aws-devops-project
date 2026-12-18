@@ -7,6 +7,7 @@ import json
 import re
 import sys
 from collections import Counter
+from collections.abc import Iterable
 from pathlib import Path
 
 # Combined Log Format: IP ident user [time] "request" status bytes "referer" "agent"
@@ -14,10 +15,9 @@ LOG_PATTERN = re.compile(
     r'^(?P<ip>\S+)\s+\S+\s+\S+\s+\[[^\]]+\]\s+'
     r'"(?P<request>[^"]*)"\s+(?P<status>\d{3})\s+(?P<bytes>\S+)'
 )
-IPV4_PATTERN = re.compile(r"^(?:\d{1,3}\.){3}\d{1,3}$")
 
 
-def summarize(lines: list[str], top: int = 10, suspicious_threshold: int = 20) -> dict:
+def summarize(lines: Iterable[str], top: int = 10, suspicious_threshold: int = 20) -> dict:
     requests = 0
     malformed = 0
     status_counts: Counter[str] = Counter()
@@ -64,9 +64,11 @@ def main() -> int:
     if args.top < 1 or args.suspicious_threshold < 1:
         parser.error("--top and --suspicious-threshold must be positive integers")
     try:
-        lines = sys.stdin if str(args.logfile) == "-" else args.logfile.open(encoding="utf-8", errors="replace")
-        with lines if hasattr(lines, "__enter__") else _closing(lines):
-            report = summarize(list(lines), args.top, args.suspicious_threshold)
+        if str(args.logfile) == "-":
+            report = summarize(sys.stdin, args.top, args.suspicious_threshold)
+        else:
+            with args.logfile.open(encoding="utf-8", errors="replace") as stream:
+                report = summarize(stream, args.top, args.suspicious_threshold)
     except OSError as exc:
         parser.error(str(exc))
 
@@ -86,16 +88,6 @@ def main() -> int:
             flag = " REVIEW" if row["review"] else ""
             print(f"  {row['ip']}: {row['4xx_5xx']}{flag}")
     return 0
-
-
-class _closing:
-    """Context manager for stdin, which must not be closed by the parser."""
-    def __init__(self, stream):
-        self.stream = stream
-    def __enter__(self):
-        return self.stream
-    def __exit__(self, *_):
-        return False
 
 
 if __name__ == "__main__":
