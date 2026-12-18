@@ -32,10 +32,8 @@ jobs:
         with:
           terraform_version: 1.11.4
 
-      - name: Preview Terraform formatting
-        run: |
-          terraform fmt -recursive
-          git diff -- ha-architecture/main.tf
+      - name: Check Terraform formatting
+        run: terraform fmt -check -recursive
 
       - name: Validate Terraform configuration
         run: |
