@@ -148,3 +148,10 @@ See [`examples/opsbeacon/`](examples/opsbeacon/) for a standalone incident comma
 ## License
 
 MIT.
+
+## Amazon CSA project extensions
+
+- `ha-architecture/` is a separate Terraform lab for a two-AZ public ALB, private EC2 Auto Scaling group, per-AZ NAT gateways, target health checks, and CPU target tracking. See its README for cost notes, troubleshooting, and destroy steps. It is not deployed by the existing workflow.
+- `scripts/log_parser.py` summarizes Apache/Nginx combined access logs, counts 4xx/5xx responses, and flags clients for human review. Practice with `examples/access.log`; see `docs/log-parser-lab.md` for Linux investigation steps and limitations.
+
+The new architecture creates chargeable AWS resources only after a user runs Terraform apply. Add deployment screenshots or performance claims only after personally running and verifying the lab.
