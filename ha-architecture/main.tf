@@ -46,7 +46,7 @@ data "aws_ssm_parameter" "al2023" {
 data "aws_caller_identity" "current" {}
 
 locals {
-  azs = slice(data.aws_availability_zones.available.names, 0, 2)
+  azs           = slice(data.aws_availability_zones.available.names, 0, 2)
   public_cidrs  = ["10.42.0.0/24", "10.42.1.0/24"]
   private_cidrs = ["10.42.10.0/24", "10.42.11.0/24"]
 }
@@ -67,7 +67,7 @@ resource "aws_subnet" "public" {
   availability_zone       = local.azs[count.index]
   cidr_block              = local.public_cidrs[count.index]
   map_public_ip_on_launch = true
-  tags = { Name = "${var.project_name}-public-${count.index + 1}" }
+  tags                    = { Name = "${var.project_name}-public-${count.index + 1}" }
 }
 
 resource "aws_subnet" "private" {
@@ -75,7 +75,7 @@ resource "aws_subnet" "private" {
   vpc_id            = aws_vpc.lab.id
   availability_zone = local.azs[count.index]
   cidr_block        = local.private_cidrs[count.index]
-  tags = { Name = "${var.project_name}-private-${count.index + 1}" }
+  tags              = { Name = "${var.project_name}-private-${count.index + 1}" }
 }
 
 resource "aws_route_table" "public" {
@@ -92,8 +92,8 @@ resource "aws_route_table_association" "public" {
 }
 
 resource "aws_eip" "nat" {
-  count  = 2
-  domain = "vpc"
+  count      = 2
+  domain     = "vpc"
   depends_on = [aws_internet_gateway.lab]
 }
 resource "aws_nat_gateway" "lab" {
@@ -204,9 +204,9 @@ resource "aws_iam_instance_profile" "app" {
 }
 
 resource "aws_launch_template" "app" {
-  name_prefix   = "${var.project_name}-"
-  image_id      = data.aws_ssm_parameter.al2023.value
-  instance_type = var.instance_type
+  name_prefix            = "${var.project_name}-"
+  image_id               = data.aws_ssm_parameter.al2023.value
+  instance_type          = var.instance_type
   vpc_security_group_ids = [aws_security_group.app.id]
   iam_instance_profile {
     name = aws_iam_instance_profile.app.name
@@ -253,17 +253,17 @@ resource "aws_launch_template" "app" {
   )
   tag_specifications {
     resource_type = "instance"
-    tags = { Name = "${var.project_name}-app" }
+    tags          = { Name = "${var.project_name}-app" }
   }
 }
 resource "aws_autoscaling_group" "app" {
-  name                = "${var.project_name}-asg"
-  min_size            = 2
-  desired_capacity    = 2
-  max_size             = 4
-  vpc_zone_identifier = aws_subnet.private[*].id
-  target_group_arns   = [aws_lb_target_group.app.arn]
-  health_check_type   = "ELB"
+  name                      = "${var.project_name}-asg"
+  min_size                  = 2
+  desired_capacity          = 2
+  max_size                  = 4
+  vpc_zone_identifier       = aws_subnet.private[*].id
+  target_group_arns         = [aws_lb_target_group.app.arn]
+  health_check_type         = "ELB"
   health_check_grace_period = 180
   launch_template {
     id      = aws_launch_template.app.id
